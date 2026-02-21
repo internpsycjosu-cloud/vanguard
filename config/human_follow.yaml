@@ -1,0 +1,30 @@
+# Human-follow behavior configuration
+#
+# Robot speed is forwarded to sahaya_pi as: ls,<robot_speed_ls>
+# Larger value => faster gait/turn.
+motion:
+  robot_speed_ls: 8
+
+# Behavior when no person is detected.
+search:
+  enabled: false
+  rotate_seconds: 5.0
+  direction: left  # left or right
+
+# Command publish rate from vision pipeline to robot.
+follow:
+  send_interval: 0.20
+
+# LiDAR obstacle override (ROS2 /scan).
+# mode:
+#   off -> follow/search only (no LiDAR command override)
+#   on  -> LiDAR can override f/l/r with safer command
+obstacle:
+  mode: off
+  scan_topic: /scan
+  forward_stop_m: 0.50
+  side_stop_m: 0.35
+  stale_timeout_s: 0.80
+  front_half_angle_deg: 20.0
+  side_min_angle_deg: 25.0
+  side_max_angle_deg: 95.0

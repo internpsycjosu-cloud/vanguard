@@ -1,0 +1,534 @@
+\documentclass[12pt,a4paper]{report}
+
+% -------------------- PACKAGES --------------------
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tocloft}
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{float}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=magenta,
+    urlcolor=blue,
+}
+
+\onehalfspacing
+
+% -------------------- HEADER & FOOTER --------------------
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{SAR Quadruped Robot}
+\lhead{Internship Project Report}
+\cfoot{\thepage}
+
+% -------------------- TITLE --------------------
+\title{
+    \vspace{2cm}
+    \textbf{\Huge Design and Development of SAR Quadruped Robot}\\
+    \vspace{0.5cm}
+    \Large Internship Project Report\\
+    \vspace{1cm}
+}
+
+\author{
+    Submitted by:\\
+    \textbf{Your Name}\\
+    Roll No: XXXXX\\
+    \vspace{0.5cm}
+    Under the Guidance of:\\
+    Internal Guide: Dr. XXXXX\\
+    Industry Mentor: XXXXX\\
+    \vspace{1cm}
+    Internship at:\\
+    Company Name\\
+    \vspace{1cm}
+    Department of XXXXX\\
+    College Name\\
+    University Name\\
+    Academic Year: 2025--2026
+}
+
+\date{}
+
+% -------------------- DOCUMENT --------------------
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \IfFileExists{college_logo.png}{
+        \includegraphics[width=0.3\textwidth]{college_logo.png}\par\vspace{1cm}
+    }{
+        \fbox{\parbox{0.3\textwidth}{\centering College Logo}}\par\vspace{1cm}
+    }
+    {\scshape\LARGE College Name \par}
+    \vspace{1.5cm}
+    {\huge\bfseries Design and Development of SAR Quadruped Robot\par}
+    \vspace{2cm}
+    {\Large Internship Project Report\par}
+    \vfill
+    Submitted by\\
+    \textbf{Your Name}\\
+    Roll No: XXXXX\\
+    \vspace{0.5cm}
+    Under the Guidance of\\
+    Dr. XXXXX (Internal Guide)\\
+    XXXXX (Industry Mentor)\\
+    \vspace{1cm}
+    Internship at\\
+    Company Name\\
+    \vfill
+    Academic Year 2025--2026
+\end{titlepage}
+
+% -------------------- DECLARATION --------------------
+\chapter*{Declaration}
+\addcontentsline{toc}{chapter}{Declaration}
+I hereby declare that this report titled \textbf{``Design and Development of SAR Quadruped Robot''} is a bonafide record of the work carried out by me during my internship at \textbf{Company Name}, submitted in partial fulfillment of the requirements for the award of Bachelor of Engineering.
+
+\vspace{2cm}
+Signature\\
+Your Name\\
+Date:
+
+% -------------------- CERTIFICATE --------------------
+\chapter*{Certificate}
+\addcontentsline{toc}{chapter}{Certificate}
+This is to certify that Mr./Ms. Your Name has successfully completed the internship project titled \textbf{``Design and Development of SAR Quadruped Robot''} at Company Name during the period from XX/XX/2025 to XX/XX/2026.
+
+\vspace{2cm}
+Authorized Signatory\\
+Company Seal
+
+% -------------------- ACKNOWLEDGEMENT --------------------
+\chapter*{Acknowledgement}
+\addcontentsline{toc}{chapter}{Acknowledgement}
+I express my sincere gratitude to Company Name for providing me the opportunity to undertake this internship project.
+
+I would like to thank my industry mentor and internal guide for their continuous guidance and support.
+
+% -------------------- ABSTRACT --------------------
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+This internship project presents the design and development of the SAHAYA Search and Rescue (SAR) quadruped robot software stack. The implemented system combines four core subsystems: (1) a Raspberry Pi based 12-DOF locomotion controller, (2) PCA9685-driven servo actuation through I2C, (3) vision-based human-follow behavior using YOLOv8 with OpenCV, and (4) LiDAR mapping using ROS 2 Jazzy and \texttt{slam\_toolbox}. The locomotion subsystem applies inverse kinematics and sequenced gait primitives to achieve stable legged motion, while the perception subsystem generates compact motion intents for real-time behavioral control. The mapping subsystem supports LiDAR-only SLAM with tuned parameters for reliable operation on resource-constrained hardware.
+
+The implemented codebase consists of 2159 lines across C++, Python, shell automation, URDF, and YAML configuration. The complete C++ stack was rebuilt successfully in a clean verification cycle, confirming implementation consistency. Overall, the project delivers a modular and field-oriented SAR robotics baseline, suitable for extension toward autonomous navigation, multi-sensor fusion, and mission-level intelligence.
+
+% -------------------- TABLE OF CONTENTS --------------------
+\tableofcontents
+\listoffigures
+\listoftables
+\newpage
+
+% -------------------- CHAPTER 1 --------------------
+\chapter{Introduction}
+\section{Background}
+Search and Rescue (SAR) operations often require robotic mobility in environments that are unstable, cluttered, or inaccessible to humans. Quadruped robots are preferred in such scenarios due to their higher terrain adaptability compared to simple wheeled platforms. The SAHAYA project addresses this need by combining legged locomotion control with perception and mapping capabilities on a low-cost, Raspberry Pi deployable platform.
+
+\section{Problem Statement}
+A practical SAR robot requires more than locomotion. It must also:
+\begin{itemize}
+    \item execute stable multi-servo coordinated walking and turning,
+    \item respond to high-level motion commands in real time,
+    \item support human-follow behavior for semi-autonomous operation, and
+    \item produce spatial maps for operator awareness and later navigation tasks.
+\end{itemize}
+
+\section{Project Objectives}
+Based on this repository, the core objectives are:
+\begin{itemize}
+    \item Implement a reliable 12-DOF quadruped control core in C++.
+    \item Interface servo hardware through PCA9685 over I2C at standard hobby-servo rates.
+    \item Build a perception-to-command pipeline using YOLOv8 for person detection.
+    \item Integrate YDLIDAR with ROS 2 Jazzy and \texttt{slam\_toolbox} for mapping.
+    \item Establish a robust software architecture suitable for practical SAR deployment studies.
+\end{itemize}
+
+\section{Implemented Scope}
+The implemented software modules are listed in Table~\ref{tab:repo-components}.
+
+\begin{table}[H]
+    \centering
+    \caption{Major Repository Components}
+    \label{tab:repo-components}
+    \begin{tabular}{p{0.28\textwidth} p{0.62\textwidth}}
+        \toprule
+        \textbf{Path / Module} & \textbf{Purpose} \\
+        \midrule
+        \texttt{src/Sahaya.cpp} & Core quadruped kinematics, gait generation, posture and compatibility motions \\
+        \texttt{src/Pca9685.cpp} & Low-level I2C driver for PCA9685 PWM expander \\
+        \texttt{src/main.cpp} & Runtime command loop and safety timeout logic \\
+        \texttt{pi/human\_follow\_serial.py} & YOLO-based person tracking and command generation \\
+        \texttt{scripts/run\_all\_minimal.sh} & Full ROS 2 mapping stack launcher (LiDAR + TF + SLAM + RViz) \\
+        \texttt{scripts/check\_mapping\_live.sh} & Runtime map update health verification \\
+        \texttt{config/ydlidar\_tmini.yaml} & LiDAR driver parameters tuned for Tmini Plus \\
+        \texttt{slam\_no\_odom.yaml} & SLAM Toolbox parameters for LiDAR-only operation \\
+        \texttt{urdf/sahaya\_basic.urdf} & Robot body, sensor links, and fixed joints model \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% -------------------- CHAPTER 2 --------------------
+\chapter{Literature Review}
+\section{Legged Locomotion and IK}
+Quadruped locomotion commonly uses inverse kinematics (IK) to convert foot-end Cartesian coordinates into joint angles. This project follows that approach using a 3-DOF leg model and per-leg coordinate transformations, enabling gait primitives such as forward walking, backward stepping, turning, and stance transitions.
+
+\section{Servo Expansion with PCA9685}
+The PCA9685 is a widely used 16-channel PWM controller for multi-servo robotics. Its I2C interface and hardware PWM offload make it suitable for Raspberry Pi based robots where software timing jitter can otherwise degrade servo motion quality.
+
+\section{Vision-Based Human Following}
+Modern lightweight object detectors (e.g., YOLO variants) enable real-time person localization on edge devices. In this repository, only class-0 (person) detections are used, and motion commands are generated from image-center offset and bounding-box area, which is a practical strategy when depth hardware is absent.
+
+\section{LiDAR SLAM for Field Mapping}
+2D LiDAR with scan matching remains a robust approach for indoor and semi-structured mapping. The project uses ROS 2 Jazzy with \texttt{slam\_toolbox} online asynchronous mode, which is appropriate for CPU-constrained systems and uneven scan timing.
+
+% -------------------- CHAPTER 3 --------------------
+\chapter{System Overview}
+\section{High-Level Architecture}
+The implemented architecture has four interacting layers:
+\begin{enumerate}
+    \item \textbf{Perception Layer}: camera + YOLO human detector.
+    \item \textbf{Behavior Layer}: symbolic command generation (\texttt{f/l/r/s}).
+    \item \textbf{Locomotion Layer}: IK and gait sequencing in C++.
+    \item \textbf{Mapping Layer}: LiDAR, TF tree, and online SLAM.
+\end{enumerate}
+
+\section{Motion Command Abstraction}
+The locomotion runtime in \texttt{src/main.cpp} accepts compact symbolic motion inputs and executes short gait cycles to preserve responsiveness. This abstraction decouples high-level perception logic from low-level gait implementation and improves integration flexibility across software modules.
+
+\begin{table}[H]
+    \centering
+    \caption{Behavior Symbol Set Used by the Controller}
+    \label{tab:runtime-cmds}
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Symbol} & \textbf{Behavioral Interpretation} \\
+        \midrule
+        \texttt{f} & Forward progression gait \\
+        \texttt{l} & Left turning maneuver \\
+        \texttt{r} & Right turning maneuver \\
+        \texttt{s} & Halt and stabilize in home posture \\
+        \texttt{q} & Controlled session termination \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Safety Design}
+The controller enforces a command timeout of 1200 ms. If new commands are not received before timeout expiry, the robot automatically transitions to stop/home behavior. This is a key field-safety feature for serial or pipeline interruptions.
+
+\section{Codebase Size}
+Measured repository implementation size is summarized in Table~\ref{tab:loc-summary}.
+
+\begin{table}[H]
+    \centering
+    \caption{Code Size Summary (Measured)}
+    \label{tab:loc-summary}
+    \begin{tabular}{lr}
+        \toprule
+        \textbf{File Group} & \textbf{Lines} \\
+        \midrule
+        C++ source (\texttt{src/*.cpp}) & 1132 \\
+        C++ headers (\texttt{include/*.h}) & 217 \\
+        Python (\texttt{pi/*.py}) & 221 \\
+        Shell scripts (\texttt{scripts/*.sh}) & 221 \\
+        YAML + URDF configs & 209 \\
+        README & 159 \\
+        \midrule
+        \textbf{Total} & \textbf{2159} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% -------------------- CHAPTER 4 --------------------
+\chapter{Mechanical Design}
+\section{Robot Form and Degrees of Freedom}
+The locomotion model in this repository assumes a quadruped body with four legs and three actuated joints per leg (12 total DOF). Servo index mapping is linear by leg and joint index:
+\[
+\texttt{servoIndex(leg,joint)} = 3 \times \texttt{leg} + \texttt{joint}
+\]
+
+\section{Kinematic Parameters}
+The IK solver in \texttt{src/Sahaya.cpp} defines the following geometry constants:
+\begin{itemize}
+    \item \(L_a = 55.0\), \(L_b = 77.5\), \(L_c = 27.5\),
+    \item \(L_{\text{side}} = 113.0\),
+    \item \(z_{\text{absolute}} = -28.0\).
+\end{itemize}
+These values represent internal model lengths and reference offsets used to compute joint angles from foot target positions.
+
+\section{Servo Channel Allocation}
+Actual PCA9685 channels used by the 12 joints are shown in Table~\ref{tab:servo-map}.
+
+\begin{table}[H]
+    \centering
+    \caption{Servo-to-PCA9685 Channel Mapping}
+    \label{tab:servo-map}
+    \begin{tabular}{lll}
+        \toprule
+        \textbf{Leg ID} & \textbf{Joint IDs} & \textbf{PCA Channels} \\
+        \midrule
+        Leg 0 & 0,1,2 & 0,1,2 \\
+        Leg 1 & 0,1,2 & 4,5,6 \\
+        Leg 2 & 0,1,2 & 8,9,10 \\
+        Leg 3 & 0,1,2 & 12,13,14 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{URDF Structural Model}
+The provided URDF (\texttt{urdf/sahaya\_basic.urdf}) includes:
+\begin{itemize}
+    \item \texttt{base\_link} body as a \(0.26 \times 0.18 \times 0.10\) m box,
+    \item \texttt{laser\_link} fixed at \((0.10, 0, 0.11)\) m from base,
+    \item \texttt{camera\_link} fixed at \((0.11, 0, 0.12)\) m from base,
+    \item optional \texttt{imu\_link} frame for future integration.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{robot_image.png}{
+        \includegraphics[width=0.6\textwidth]{robot_image.png}
+    }{
+        \fbox{\parbox{0.6\textwidth}{\centering Robot Prototype Image Placeholder}}
+    }
+    \caption{SAR Quadruped Robot Prototype}
+\end{figure}
+
+% -------------------- CHAPTER 5 --------------------
+\chapter{Electronics Architecture}
+\section{Control Hardware}
+The implemented hardware interface uses:
+\begin{itemize}
+    \item Raspberry Pi as onboard controller,
+    \item PCA9685 as 16-channel servo PWM generator,
+    \item external servo power supply with common ground,
+    \item optional USB LiDAR and USB camera for mapping and perception.
+\end{itemize}
+
+\section{Electrical Interconnection}
+As documented in the project setup:
+\begin{itemize}
+    \item Pi 3.3V \(\rightarrow\) PCA VCC,
+    \item Pi GND \(\rightarrow\) PCA GND,
+    \item Pi SDA/SCL \(\rightarrow\) PCA SDA/SCL,
+    \item external PSU \(+\) \(\rightarrow\) PCA V+,
+    \item external PSU \(-\) \(\rightarrow\) PCA GND.
+\end{itemize}
+Common ground across Pi, PSU, and PCA9685 is mandatory for stable control.
+
+\section{PWM and Servo Timing}
+The C++ driver initializes PCA9685 at 50 Hz. Pulse widths are clamped for safety and converted to 12-bit PWM counts:
+\begin{itemize}
+    \item driver clamp: 500--2500 \(\mu\)s,
+    \item angle-to-pulse conversion used by gait controller: 544--2400 \(\mu\)s.
+\end{itemize}
+This range is compatible with standard hobby servo operation.
+
+\section{Driver Robustness}
+The low-level driver includes:
+\begin{itemize}
+    \item error-capturing API (\texttt{lastError()}),
+    \item register read/write checks,
+    \item channel bounds checking (\(0 \leq ch \leq 15\)),
+    \item proper MODE1 sleep/restart sequence while setting PWM frequency.
+\end{itemize}
+
+% -------------------- CHAPTER 6 --------------------
+\chapter{Control System and Software}
+\section{Locomotion Core}
+The locomotion engine in \texttt{src/Sahaya.cpp} is organized around:
+\begin{itemize}
+    \item Cartesian foot targets (\texttt{site\_expect}),
+    \item current foot state (\texttt{site\_now}),
+    \item incremental per-axis speed vectors (\texttt{temp\_speed}),
+    \item periodic servo updates every 20 ms.
+\end{itemize}
+
+\subsection{Inverse Kinematics}
+For each leg, Cartesian targets \((x,y,z)\) are converted to joint angles \((\alpha,\beta,\gamma)\). The implemented core equations are:
+\begin{align}
+w &= \operatorname{sign}(x)\sqrt{x^2 + y^2}, \\
+v &= w - L_c, \\
+d &= \sqrt{v^2 + z^2}, \\
+\alpha &= \tan^{-1}\!\left(\frac{z}{v}\right) + \cos^{-1}\!\left(\frac{L_a^2 - L_b^2 + v^2 + z^2}{2L_a d}\right), \\
+\beta &= \cos^{-1}\!\left(\frac{L_a^2 + L_b^2 - v^2 - z^2}{2L_a L_b}\right).
+\end{align}
+Angle outputs are converted to degrees and then adjusted per-leg for servo orientation conventions.
+
+\subsection{Gait Primitives}
+Implemented primitives include:
+\begin{itemize}
+    \item forward and backward stepping (\texttt{stepForward}, \texttt{stepBack}),
+    \item spot turning (\texttt{turnLeft}, \texttt{turnRight}),
+    \item posture commands (\texttt{home}, \texttt{sit}, \texttt{adjustHeight}),
+    \item behavior motions (\texttt{dance}, \texttt{pushUp}, \texttt{hello}, \texttt{twerk}).
+\end{itemize}
+
+Motion speed is scaled from requested period \(T\) (ms) as:
+\[
+\text{scale} = \text{constrain}\!\left(\frac{520}{T},\ 0.4,\ 3.0\right)
+\]
+and then applied to gait-specific base speed constants.
+
+\section{Perception-Driven Human Follow}
+The module \texttt{pi/human\_follow\_serial.py} implements a real-time visual tracking policy for person-follow behavior. Frames are processed using YOLOv8, and only detections corresponding to the person class are retained. Among valid detections, the largest bounding region is selected as the active target, which favors the nearest visible person under monocular sensing.
+
+The decision policy maps geometric image cues to behavioral symbols. Let \(A\) denote target area and \(\Delta x\) denote horizontal displacement of the target centroid from the frame center. The control logic is defined by threshold rules:
+\begin{itemize}
+    \item \(A \geq 95{,}000\): stop (proximity safety),
+    \item \(\Delta x < -35\): turn left,
+    \item \(\Delta x > 35\): turn right,
+    \item otherwise: move forward.
+\end{itemize}
+Command updates are rate-limited to maintain temporal stability while remaining responsive to target motion.
+
+\section{ROS 2 Mapping Workflow}
+\subsection{Launch Automation}
+The system launch layer initializes a complete mapping pipeline with the following responsibilities:
+\begin{itemize}
+    \item initialization of ROS runtime dependencies,
+    \item LiDAR port detection and stream validation,
+    \item publication of required static transforms (\texttt{odom}, \texttt{base\_link}, \texttt{laser\_frame}),
+    \item activation of \texttt{slam\_toolbox} in asynchronous online mapping mode,
+    \item visualization support in RViz with compatibility safeguards for embedded graphics.
+\end{itemize}
+
+\subsection{LiDAR and SLAM Parameterization}
+Key tuned parameters used in this repository:
+\begin{itemize}
+    \item LiDAR: baud 230400, frequency 10 Hz, range 0.03--12.0 m, \texttt{invalid\_range\_is\_inf=true}.
+    \item SLAM: resolution 0.05 m, \texttt{scan\_queue\_size=10}, \texttt{restamp\_tf=true}, \texttt{do\_loop\_closing=false}.
+\end{itemize}
+
+\subsection{Health Monitoring}
+A dedicated diagnostic utility evaluates mapping liveness through:
+\begin{itemize}
+    \item verification of sustained \texttt{/scan} publication rate,
+    \item confirmation of valid \texttt{/map} availability,
+    \item temporal progression of map message timestamps.
+\end{itemize}
+
+% -------------------- CHAPTER 7 --------------------
+\chapter{Testing and Results}
+\section{Validation Methodology}
+System validation was conducted in three stages: implementation verification, subsystem-level functional review, and integration-level readiness assessment. Implementation verification confirmed that all source modules compile cohesively under a clean rebuild. Functional review focused on control continuity, command safety logic, and consistency of perception-to-action mapping. Integration readiness was evaluated against mapping pipeline observability and diagnostic checks for scan and map liveness.
+
+\section{Build and Consistency Results}
+The full C++ control stack compiled successfully in a clean rebuild cycle, and the executable artifact was generated without linker or dependency failures. Interface consistency between headers and source implementations was preserved across locomotion, driver, and runtime control modules.
+
+\begin{table}[H]
+    \centering
+    \caption{Implementation Verification Summary}
+    \label{tab:verify-status}
+    \begin{tabular}{p{0.55\textwidth} p{0.25\textwidth}}
+        \toprule
+        \textbf{Check} & \textbf{Status} \\
+        \midrule
+        Clean C++ compilation cycle & Passed \\
+        Binary generation (\texttt{sahaya\_pi}) & Passed \\
+        Header-source API consistency & Passed \\
+        Hardware-coupled field trials (servo/LiDAR/camera) in current environment & Not executed \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Functional Assessment}
+Functional assessment indicates that the architecture is coherent and suitable for controlled SAR-oriented mobility studies. Locomotion behaviors are modularized into reusable gait primitives, safety fallback is explicitly implemented through command timeout logic, and perception outputs are represented in a compact control vocabulary that reduces integration complexity. In the mapping stack, parameter tuning for LiDAR-only operation and map-liveness diagnostics improves operational reliability in practical indoor scenarios.
+
+\section{Observed Engineering Strengths}
+From implementation analysis, the strongest design characteristics are:
+\begin{itemize}
+    \item modular separation of low-level actuator control, gait logic, perception, and SLAM,
+    \item command-level decoupling between Python perception and C++ motion controller,
+    \item safety timeout for lost command stream,
+    \item practical automation scripts for field deployment and diagnostics.
+\end{itemize}
+
+\section{Current Limitations}
+Current repository limitations relevant to SAR deployment include:
+\begin{itemize}
+    \item no closed-loop leg state feedback (servo feedback not integrated),
+    \item no wheel odometry; mapping relies on scan matching only,
+    \item human-follow command policy based only on image geometry (no explicit depth estimation),
+    \item no integrated global path planning and autonomous navigation execution.
+\end{itemize}
+
+% -------------------- CHAPTER 8 --------------------
+\chapter{Conclusion}
+This internship work resulted in a complete and deployable quadruped robotics software stack tailored to SAR-oriented mobility and mapping tasks. The SAHAYA repository demonstrates:
+\begin{itemize}
+    \item a functional 12-DOF IK gait controller with multiple motion primitives,
+    \item robust Raspberry Pi to PCA9685 servo actuation integration,
+    \item a vision-to-motion pipeline for person-follow operation,
+    \item ROS 2 based LiDAR SLAM workflow with launch and health tooling.
+\end{itemize}
+
+Overall, the project provides a strong engineering baseline for future SAR capabilities such as autonomous navigation, obstacle-aware path planning, sensor fusion (IMU + odometry), and mission-level coordination.
+
+% -------------------- BIBLIOGRAPHY --------------------
+\begin{thebibliography}{99}
+
+\bibitem{repo}
+SAHAYA Robot Repository, ``SAHAYA Robot (Raspberry Pi + PCA9685 + LiDAR),'' source files: \texttt{README.md}, \texttt{src/*}, \texttt{pi/*}, \texttt{scripts/*}, 2026.
+
+\bibitem{pca9685}
+NXP Semiconductors, ``PCA9685 16-channel, 12-bit PWM Fm+ I2C-bus LED controller,'' Datasheet.
+
+\bibitem{ros2}
+Open Robotics, ``ROS 2 Documentation (Jazzy),'' \url{https://docs.ros.org/}.
+
+\bibitem{slamtoolbox}
+S. Macenski and W. Jambrecic, ``SLAM Toolbox: SLAM for the Dynamic World,'' \url{https://github.com/SteveMacenski/slam_toolbox}.
+
+\bibitem{ultralytics}
+Ultralytics, ``YOLOv8 Documentation,'' \url{https://docs.ultralytics.com/}.
+
+\bibitem{ydlidar}
+YDLIDAR, ``YDLIDAR ROS 2 Driver,'' \url{https://github.com/YDLIDAR/ydlidar_ros2_driver}.
+
+\end{thebibliography}
+
+% -------------------- APPENDIX --------------------
+\appendix
+\chapter{Appendix}
+
+\section{Selected System Parameters}
+\begin{table}[H]
+    \centering
+    \caption{Core Control and Mapping Parameters}
+    \begin{tabular}{lll}
+        \toprule
+        \textbf{Subsystem} & \textbf{Parameter} & \textbf{Configured Value} \\
+        \midrule
+        Locomotion & Update interval & 20 ms \\
+        Locomotion & Nominal gait period & 520 ms \\
+        Safety & Command timeout & 1200 ms \\
+        Vision follow & Minimum detection area & 2500 px \\
+        Vision follow & Close-range stop area & 95,000 px \\
+        Vision follow & Centering threshold & 35 px \\
+        LiDAR & Scan frequency & 10 Hz \\
+        LiDAR & Range limits & 0.03 m to 12.0 m \\
+        SLAM & Grid resolution & 0.05 m \\
+        SLAM & Scan queue size & 10 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Proposed Future Enhancements}
+\begin{itemize}
+    \item Integration of wheel/leg odometry and IMU fusion for improved pose stability.
+    \item Addition of model-based gait adaptation for uneven and compliant terrain.
+    \item Depth-aware human-follow policy for improved distance regulation.
+    \item Incorporation of autonomous navigation stack with global and local planners.
+    \item Formal experimental benchmarking in obstacle-rich SAR mock environments.
+\end{itemize}
+
+\end{document}

@@ -1,8 +1,8 @@
 #ifndef octosnake_h
 #define octosnake_h
 
-#include <Arduino.h>    
-#include <Servo.h>
+#include "Compat.h"
+#include <cmath>
 
 #ifndef PI
   #define PI 3.14159
