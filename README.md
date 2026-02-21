@@ -1,10 +1,10 @@
-# SAHAYA Robot (Raspberry Pi + PCA9685 + LiDAR)
+# VANGUARD Robot (Raspberry Pi + PCA9685 + LiDAR)
 
 Pi-native quadruped control with:
 - PCA9685 servo driver (`src/Pca9685.cpp`)
-- 12-DOF IK gait controller (`src/Sahaya.cpp`)
+- 12-DOF IK gait controller (`src/Vanguard.cpp`)
 - Human-follow command pipeline (`pi/human_follow_serial.py`)
-- Basic robot URDF (`urdf/sahaya_basic.urdf`)
+- Basic robot URDF (`urdf/vanguard_basic.urdf`)
 - YDLIDAR + SLAM workflow (ROS 2 Jazzy)
 
 ## 1) Hardware
@@ -18,27 +18,27 @@ Pi-native quadruped control with:
 - Common ground is required (Pi + PSU + PCA)
 
 ### Servo channels used
-Mapped in `src/Sahaya.cpp`:
+Mapped in `src/Vanguard.cpp`:
 - `0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14`
 
 ## 2) Build Robot Control
 
 ```bash
-cd ~/sahaya
+cd ~/vanguard
 sudo apt update
 sudo apt install -y build-essential
 make
 ```
 
 Binary output:
-- `./sahaya_pi`
+- `./vanguard_pi`
 
 ## 3) Human Follow (YOLO -> gait commands)
 
 Create Python venv and install deps:
 
 ```bash
-cd ~/sahaya
+cd ~/vanguard
 python3 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
@@ -49,7 +49,7 @@ Run human-follow pipeline:
 
 ```bash
 source .venv/bin/activate
-python3 pi/human_follow_serial.py --stdout-cmd --source 0 --show | ./sahaya_pi
+python3 pi/human_follow_serial.py --stdout-cmd --source 0 --show | ./vanguard_pi
 ```
 
 Behavior config:
@@ -98,21 +98,21 @@ Notes:
 Start full mapping stack (LiDAR + TF + SLAM + RViz):
 
 ```bash
-cd ~/sahaya
+cd ~/vanguard
 ./scripts/run_all_minimal.sh
 ```
 
 Stop full stack:
 
 ```bash
-cd ~/sahaya
+cd ~/vanguard
 ./scripts/stop_slam_stack.sh
 ```
 
 Check live mapping health:
 
 ```bash
-cd ~/sahaya
+cd ~/vanguard
 ./scripts/check_mapping_live.sh
 ```
 
@@ -121,13 +121,13 @@ Save map:
 ```bash
 source /opt/ros/jazzy/setup.bash
 mkdir -p ~/maps
-ros2 run nav2_map_server map_saver_cli -f ~/maps/sahaya_map
+ros2 run nav2_map_server map_saver_cli -f ~/maps/vanguard_map
 ```
 
 ## 5) Troubleshooting
 
-### `./sahaya_pi: No such file or directory`
-Run `make` in `~/sahaya`.
+### `./vanguard_pi: No such file or directory`
+Run `make` in `~/vanguard`.
 
 ### `ModuleNotFoundError: ultralytics`
 Activate venv and install:

@@ -1,6 +1,6 @@
 # Human-follow behavior configuration
 #
-# Robot speed is forwarded to sahaya_pi as: ls,<robot_speed_ls>
+# Robot speed is forwarded to vanguard_pi as: ls,<robot_speed_ls>
 # Larger value => faster gait/turn.
 motion:
   robot_speed_ls: 8

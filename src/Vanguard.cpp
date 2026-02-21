@@ -1,4 +1,4 @@
-#include "Sahaya.h"
+#include "Vanguard.h"
 
 #include "Compat.h"
 
@@ -24,7 +24,7 @@ bool approxEqual(float a, float b, float eps = kReachEpsilon) {
 }
 }  // namespace
 
-Sahaya::Sahaya()
+Vanguard::Vanguard()
     : pca(1, 0x40),
       _init_time(0),
       _final_time(0),
@@ -68,11 +68,11 @@ Sahaya::Sahaya()
   updateTurnGeometry();
 }
 
-int Sahaya::servoIndex(int leg, int joint) const {
+int Vanguard::servoIndex(int leg, int joint) const {
   return leg * kJointCount + joint;
 }
 
-void Sahaya::updateTurnGeometry() {
+void Vanguard::updateTurnGeometry() {
   const float temp_a =
       std::sqrt(std::pow(2.0f * x_default + kLengthSide, 2.0f) + std::pow(y_step, 2.0f));
   const float temp_b = 2.0f * (y_start + y_step) + kLengthSide;
@@ -92,7 +92,7 @@ void Sahaya::updateTurnGeometry() {
   turn_y0 = temp_b * std::sin(temp_alpha) - turn_y1 - kLengthSide;
 }
 
-void Sahaya::setSpeedsForPeriod(float period_ms) {
+void Vanguard::setSpeedsForPeriod(float period_ms) {
   period_ms = constrain(period_ms, 180.0f, 2000.0f);
   float scale = 520.0f / period_ms;
   scale = constrain(scale, 0.4f, 3.0f);
@@ -103,7 +103,7 @@ void Sahaya::setSpeedsForPeriod(float period_ms) {
   stand_seat_speed = 1.0f * scale;
 }
 
-void Sahaya::init() {
+void Vanguard::init() {
   if (!pca.init()) {
     std::fprintf(stderr, "PCA9685 init failed: %s\n", pca.lastError().c_str());
   }
@@ -129,7 +129,7 @@ void Sahaya::init() {
   home();
 }
 
-void Sahaya::cartesianToPolar(float& alpha, float& beta, float& gamma, float x, float y, float z) const {
+void Vanguard::cartesianToPolar(float& alpha, float& beta, float& gamma, float x, float y, float z) const {
   const float w = (x >= 0.0f ? 1.0f : -1.0f) * std::sqrt(x * x + y * y);
   const float v = w - kLengthC;
   float distance = std::sqrt(v * v + z * z);
@@ -151,7 +151,7 @@ void Sahaya::cartesianToPolar(float& alpha, float& beta, float& gamma, float x, 
   gamma = gamma / kPi * 180.0f;
 }
 
-void Sahaya::polarToServo(int leg, float alpha, float beta, float gamma) {
+void Vanguard::polarToServo(int leg, float alpha, float beta, float gamma) {
   if (leg == 0) {
     alpha = 90.0f - alpha;
     gamma += 90.0f;
@@ -173,7 +173,7 @@ void Sahaya::polarToServo(int leg, float alpha, float beta, float gamma) {
   setServo(servoIndex(leg, 2), gamma);
 }
 
-void Sahaya::servoServiceStep() {
+void Vanguard::servoServiceStep() {
   for (int leg = 0; leg < kLegCount; ++leg) {
     for (int axis = 0; axis < kJointCount; ++axis) {
       const float delta = site_expect[leg][axis] - site_now[leg][axis];
@@ -195,7 +195,7 @@ void Sahaya::servoServiceStep() {
   ++rest_counter;
 }
 
-void Sahaya::setSite(int leg, float x, float y, float z) {
+void Vanguard::setSite(int leg, float x, float y, float z) {
   if (leg < 0 || leg >= kLegCount) {
     return;
   }
@@ -236,7 +236,7 @@ void Sahaya::setSite(int leg, float x, float y, float z) {
   }
 }
 
-void Sahaya::waitReach(int leg) {
+void Vanguard::waitReach(int leg) {
   if (leg < 0 || leg >= kLegCount) {
     return;
   }
@@ -260,13 +260,13 @@ void Sahaya::waitReach(int leg) {
   }
 }
 
-void Sahaya::waitAllReach() {
+void Vanguard::waitAllReach() {
   for (int leg = 0; leg < kLegCount; ++leg) {
     waitReach(leg);
   }
 }
 
-void Sahaya::stepForward(unsigned int step) {
+void Vanguard::stepForward(unsigned int step) {
   move_speed = leg_move_speed;
   while (step-- > 0) {
     if (approxEqual(site_now[2][1], y_start)) {
@@ -317,7 +317,7 @@ void Sahaya::stepForward(unsigned int step) {
   }
 }
 
-void Sahaya::stepBack(unsigned int step) {
+void Vanguard::stepBack(unsigned int step) {
   move_speed = leg_move_speed;
   while (step-- > 0) {
     if (approxEqual(site_now[3][1], y_start)) {
@@ -368,7 +368,7 @@ void Sahaya::stepBack(unsigned int step) {
   }
 }
 
-void Sahaya::turnLeft(unsigned int step) {
+void Vanguard::turnLeft(unsigned int step) {
   move_speed = spot_turn_speed;
   while (step-- > 0) {
     if (approxEqual(site_now[3][1], y_start)) {
@@ -435,7 +435,7 @@ void Sahaya::turnLeft(unsigned int step) {
   }
 }
 
-void Sahaya::turnRight(unsigned int step) {
+void Vanguard::turnRight(unsigned int step) {
   move_speed = spot_turn_speed;
   while (step-- > 0) {
     if (approxEqual(site_now[2][1], y_start)) {
@@ -502,7 +502,7 @@ void Sahaya::turnRight(unsigned int step) {
   }
 }
 
-void Sahaya::bodyShift(float delta) {
+void Vanguard::bodyShift(float delta) {
   setSite(0, site_now[0][0] + delta, kKeep, kKeep);
   setSite(1, site_now[1][0] + delta, kKeep, kKeep);
   setSite(2, site_now[2][0] - delta, kKeep, kKeep);
@@ -510,19 +510,19 @@ void Sahaya::bodyShift(float delta) {
   waitAllReach();
 }
 
-void Sahaya::bodyRight(float steps, float T) {
+void Vanguard::bodyRight(float steps, float T) {
   (void)T;
   move_speed = body_move_speed;
   bodyShift(-std::max(8.0f, steps));
 }
 
-void Sahaya::bodyLeft(float steps, float T) {
+void Vanguard::bodyLeft(float steps, float T) {
   (void)T;
   move_speed = body_move_speed;
   bodyShift(std::max(8.0f, steps));
 }
 
-void Sahaya::adjustHeight(int heightPercentage) {
+void Vanguard::adjustHeight(int heightPercentage) {
   heightPercentage = constrain(heightPercentage, 0, 100);
   z_default = static_cast<float>(map(heightPercentage, 0, 100, -85, -45));
 
@@ -534,7 +534,7 @@ void Sahaya::adjustHeight(int heightPercentage) {
   updateTurnGeometry();
 }
 
-void Sahaya::jump() {
+void Vanguard::jump() {
   const float crouch = z_default - 25.0f;
   move_speed = leg_move_speed;
 
@@ -554,11 +554,11 @@ void Sahaya::jump() {
   waitAllReach();
 }
 
-void Sahaya::wheelmode() {
+void Vanguard::wheelmode() {
   home();
 }
 
-void Sahaya::sit() {
+void Vanguard::sit() {
   move_speed = stand_seat_speed;
   for (int leg = 0; leg < kLegCount; ++leg) {
     setSite(leg, kKeep, kKeep, z_boot);
@@ -566,12 +566,12 @@ void Sahaya::sit() {
   waitAllReach();
 }
 
-void Sahaya::crabstand() {
+void Vanguard::crabstand() {
   move_speed = stand_seat_speed;
   home();
 }
 
-void Sahaya::twerk() {
+void Vanguard::twerk() {
   move_speed = body_move_speed;
   for (int i = 0; i < 3; ++i) {
     bodyShift(12.0f);
@@ -579,7 +579,7 @@ void Sahaya::twerk() {
   }
 }
 
-void Sahaya::sitwiggle() {
+void Vanguard::sitwiggle() {
   sit();
   move_speed = body_move_speed;
   bodyShift(10.0f);
@@ -587,11 +587,11 @@ void Sahaya::sitwiggle() {
   home();
 }
 
-void Sahaya::myfunction(float steps, float T) {
+void Vanguard::myfunction(float steps, float T) {
   walk(1, steps, T);
 }
 
-void Sahaya::pushUp(float steps, float T) {
+void Vanguard::pushUp(float steps, float T) {
   setSpeedsForPeriod(T);
   move_speed = leg_move_speed;
 
@@ -610,17 +610,17 @@ void Sahaya::pushUp(float steps, float T) {
   }
 }
 
-void Sahaya::turnL(float steps, float period) {
+void Vanguard::turnL(float steps, float period) {
   setSpeedsForPeriod(period);
   turnLeft(toStepCount(steps));
 }
 
-void Sahaya::turnR(float steps, float period) {
+void Vanguard::turnR(float steps, float period) {
   setSpeedsForPeriod(period);
   turnRight(toStepCount(steps));
 }
 
-void Sahaya::dance(float steps, float period) {
+void Vanguard::dance(float steps, float period) {
   setSpeedsForPeriod(period);
   const unsigned int reps = toStepCount(steps);
   for (unsigned int i = 0; i < reps; ++i) {
@@ -629,17 +629,17 @@ void Sahaya::dance(float steps, float period) {
   }
 }
 
-void Sahaya::frontBack(float steps, float period) {
+void Vanguard::frontBack(float steps, float period) {
   setSpeedsForPeriod(period);
   walk(1, steps, period);
   walk(0, steps, period);
 }
 
-void Sahaya::run(int dir, float steps, float T) {
+void Vanguard::run(int dir, float steps, float T) {
   walk(dir, steps, std::max(220.0f, T * 0.75f));
 }
 
-void Sahaya::omniWalk(float steps, float T, bool side, float turn_factor) {
+void Vanguard::omniWalk(float steps, float T, bool side, float turn_factor) {
   const float tf = constrain(turn_factor, -1.0f, 1.0f);
   if (std::fabs(tf) < 0.25f) {
     walk(side ? 1 : 0, steps, T);
@@ -650,11 +650,11 @@ void Sahaya::omniWalk(float steps, float T, bool side, float turn_factor) {
   }
 }
 
-void Sahaya::moonwalkL(float steps, float period) {
+void Vanguard::moonwalkL(float steps, float period) {
   turnL(steps, period);
 }
 
-void Sahaya::walk(int dir, float steps, float T) {
+void Vanguard::walk(int dir, float steps, float T) {
   setSpeedsForPeriod(T);
   if (dir <= 0) {
     stepBack(toStepCount(steps));
@@ -663,7 +663,7 @@ void Sahaya::walk(int dir, float steps, float T) {
   }
 }
 
-void Sahaya::upDown(float steps, float period) {
+void Vanguard::upDown(float steps, float period) {
   setSpeedsForPeriod(period);
   const unsigned int reps = toStepCount(steps);
   for (unsigned int i = 0; i < reps; ++i) {
@@ -684,7 +684,7 @@ void Sahaya::upDown(float steps, float period) {
   waitAllReach();
 }
 
-void Sahaya::hello(int T) {
+void Vanguard::hello(int T) {
   const unsigned int reps = static_cast<unsigned int>(std::max(1, T / 250));
   const int wave_leg = approxEqual(site_now[3][1], y_start) ? 2 : 0;
 
@@ -704,7 +704,7 @@ void Sahaya::hello(int T) {
   waitAllReach();
 }
 
-void Sahaya::home() {
+void Vanguard::home() {
   move_speed = stand_seat_speed;
   setSite(0, x_default - x_offset, y_start + y_step, z_default);
   setSite(1, x_default - x_offset, y_start + y_step, z_default);
@@ -713,14 +713,14 @@ void Sahaya::home() {
   waitAllReach();
 }
 
-void Sahaya::reverseServo(int id) {
+void Vanguard::reverseServo(int id) {
   if (id < 0 || id >= kServoCount) {
     return;
   }
   reverse[id] = !reverse[id];
 }
 
-void Sahaya::setServo(int id, float target) {
+void Vanguard::setServo(int id, float target) {
   if (id < 0 || id >= kServoCount) {
     return;
   }
@@ -735,14 +735,14 @@ void Sahaya::setServo(int id, float target) {
   _servo_position[id] = angle;
 }
 
-float Sahaya::getServo(int id) {
+float Vanguard::getServo(int id) {
   if (id < 0 || id >= kServoCount) {
     return 0.0f;
   }
   return _servo_position[id];
 }
 
-void Sahaya::moveServos(int time, const float target[12]) {
+void Vanguard::moveServos(int time, const float target[12]) {
   if (time > 10) {
     for (int i = 0; i < kServoCount; ++i) {
       _increment[i] = (target[i] - _servo_position[i]) / (time / 10.0f);
@@ -768,13 +768,13 @@ void Sahaya::moveServos(int time, const float target[12]) {
   }
 }
 
-int Sahaya::angToUsec(float value) const {
+int Vanguard::angToUsec(float value) const {
   constexpr int kMinPulseWidth = 544;
   constexpr int kMaxPulseWidth = 2400;
   return static_cast<int>(value / 180.0f * (kMaxPulseWidth - kMinPulseWidth) + kMinPulseWidth);
 }
 
-void Sahaya::setTrim(int index, int value) {
+void Vanguard::setTrim(int index, int value) {
   if (index < 0 || index >= kServoCount) {
     return;
   }

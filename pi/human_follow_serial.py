@@ -267,7 +267,7 @@ def main():
         "--robot-speed-ls",
         type=int,
         default=8,
-        help="Speed value sent as ls,<value> to sahaya_pi (higher is faster)",
+        help="Speed value sent as ls,<value> to vanguard_pi (higher is faster)",
     )
     p.add_argument(
         "--search-enabled",
@@ -306,7 +306,7 @@ def main():
     p.add_argument(
         "--stdout-cmd",
         action="store_true",
-        help="write only f/l/r/s commands to stdout instead of serial (for piping into sahaya_pi)",
+        help="write only f/l/r/s commands to stdout instead of serial (for piping into vanguard_pi)",
     )
     args = p.parse_args()
 
@@ -369,7 +369,7 @@ def main():
         time.sleep(2.0)
         ser.reset_input_buffer()
     else:
-        print("Using stdout command mode (pipe into sahaya_pi)", file=sys.stderr)
+        print("Using stdout command mode (pipe into vanguard_pi)", file=sys.stderr)
 
     src = int(args.source) if args.source.isdigit() else args.source
     cap = cv2.VideoCapture(src)
@@ -385,7 +385,7 @@ def main():
     speed_value = max(1, int(args.robot_speed_ls))
     speed_cmd = f"ls,{speed_value}\n"
     if args.stdout_cmd:
-        # In pipe mode this reaches sahaya_pi stdin directly.
+        # In pipe mode this reaches vanguard_pi stdin directly.
         sys.stdout.write(speed_cmd)
         sys.stdout.flush()
         print(f"speed-init ls={speed_value}", file=sys.stderr)

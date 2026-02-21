@@ -6,9 +6,12 @@ source /opt/ros/jazzy/setup.bash
 source ~/ros2_ws/install/setup.bash
 set -u
 
-LIDAR_PARAMS_FILE="${LIDAR_PARAMS_FILE:-/home/psyc1/sahaya/config/ydlidar_tmini.yaml}"
-SLAM_PARAMS_FILE="${SLAM_PARAMS_FILE:-/home/psyc1/sahaya/slam_no_odom.yaml}"
-RVIZ_CONFIG_FILE="${RVIZ_CONFIG_FILE:-/home/psyc1/sahaya/rviz/slam.rviz}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+
+LIDAR_PARAMS_FILE="${LIDAR_PARAMS_FILE:-${PROJECT_ROOT}/config/ydlidar_tmini.yaml}"
+SLAM_PARAMS_FILE="${SLAM_PARAMS_FILE:-${PROJECT_ROOT}/slam_no_odom.yaml}"
+RVIZ_CONFIG_FILE="${RVIZ_CONFIG_FILE:-${PROJECT_ROOT}/rviz/slam.rviz}"
 BAUD_CANDIDATES="${BAUD_CANDIDATES:-230400}"
 LIDAR_TYPE_CANDIDATES="${LIDAR_TYPE_CANDIDATES:-1}"
 LIDAR_START_TIMEOUT_SEC="${LIDAR_START_TIMEOUT_SEC:-15}"

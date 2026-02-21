@@ -118,7 +118,7 @@ I would like to thank my industry mentor and internal guide for their continuous
 % -------------------- ABSTRACT --------------------
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-This internship project presents the design and development of the SAHAYA Search and Rescue (SAR) quadruped robot software stack. The implemented system combines four core subsystems: (1) a Raspberry Pi based 12-DOF locomotion controller, (2) PCA9685-driven servo actuation through I2C, (3) vision-based human-follow behavior using YOLOv8 with OpenCV, and (4) LiDAR mapping using ROS 2 Jazzy and \texttt{slam\_toolbox}. The locomotion subsystem applies inverse kinematics and sequenced gait primitives to achieve stable legged motion, while the perception subsystem generates compact motion intents for real-time behavioral control. The mapping subsystem supports LiDAR-only SLAM with tuned parameters for reliable operation on resource-constrained hardware.
+This internship project presents the design and development of the VANGUARD Search and Rescue (SAR) quadruped robot software stack. The implemented system combines four core subsystems: (1) a Raspberry Pi based 12-DOF locomotion controller, (2) PCA9685-driven servo actuation through I2C, (3) vision-based human-follow behavior using YOLOv8 with OpenCV, and (4) LiDAR mapping using ROS 2 Jazzy and \texttt{slam\_toolbox}. The locomotion subsystem applies inverse kinematics and sequenced gait primitives to achieve stable legged motion, while the perception subsystem generates compact motion intents for real-time behavioral control. The mapping subsystem supports LiDAR-only SLAM with tuned parameters for reliable operation on resource-constrained hardware.
 
 The implemented codebase consists of 2159 lines across C++, Python, shell automation, URDF, and YAML configuration. The complete C++ stack was rebuilt successfully in a clean verification cycle, confirming implementation consistency. Overall, the project delivers a modular and field-oriented SAR robotics baseline, suitable for extension toward autonomous navigation, multi-sensor fusion, and mission-level intelligence.
 
@@ -131,7 +131,7 @@ The implemented codebase consists of 2159 lines across C++, Python, shell automa
 % -------------------- CHAPTER 1 --------------------
 \chapter{Introduction}
 \section{Background}
-Search and Rescue (SAR) operations often require robotic mobility in environments that are unstable, cluttered, or inaccessible to humans. Quadruped robots are preferred in such scenarios due to their higher terrain adaptability compared to simple wheeled platforms. The SAHAYA project addresses this need by combining legged locomotion control with perception and mapping capabilities on a low-cost, Raspberry Pi deployable platform.
+Search and Rescue (SAR) operations often require robotic mobility in environments that are unstable, cluttered, or inaccessible to humans. Quadruped robots are preferred in such scenarios due to their higher terrain adaptability compared to simple wheeled platforms. The VANGUARD project addresses this need by combining legged locomotion control with perception and mapping capabilities on a low-cost, Raspberry Pi deployable platform.
 
 \section{Problem Statement}
 A practical SAR robot requires more than locomotion. It must also:
@@ -163,7 +163,7 @@ The implemented software modules are listed in Table~\ref{tab:repo-components}.
         \toprule
         \textbf{Path / Module} & \textbf{Purpose} \\
         \midrule
-        \texttt{src/Sahaya.cpp} & Core quadruped kinematics, gait generation, posture and compatibility motions \\
+        \texttt{src/Vanguard.cpp} & Core quadruped kinematics, gait generation, posture and compatibility motions \\
         \texttt{src/Pca9685.cpp} & Low-level I2C driver for PCA9685 PWM expander \\
         \texttt{src/main.cpp} & Runtime command loop and safety timeout logic \\
         \texttt{pi/human\_follow\_serial.py} & YOLO-based person tracking and command generation \\
@@ -171,7 +171,7 @@ The implemented software modules are listed in Table~\ref{tab:repo-components}.
         \texttt{scripts/check\_mapping\_live.sh} & Runtime map update health verification \\
         \texttt{config/ydlidar\_tmini.yaml} & LiDAR driver parameters tuned for Tmini Plus \\
         \texttt{slam\_no\_odom.yaml} & SLAM Toolbox parameters for LiDAR-only operation \\
-        \texttt{urdf/sahaya\_basic.urdf} & Robot body, sensor links, and fixed joints model \\
+        \texttt{urdf/vanguard\_basic.urdf} & Robot body, sensor links, and fixed joints model \\
         \bottomrule
     \end{tabular}
 \end{table}
@@ -256,7 +256,7 @@ The locomotion model in this repository assumes a quadruped body with four legs 
 \]
 
 \section{Kinematic Parameters}
-The IK solver in \texttt{src/Sahaya.cpp} defines the following geometry constants:
+The IK solver in \texttt{src/Vanguard.cpp} defines the following geometry constants:
 \begin{itemize}
     \item \(L_a = 55.0\), \(L_b = 77.5\), \(L_c = 27.5\),
     \item \(L_{\text{side}} = 113.0\),
@@ -284,7 +284,7 @@ Actual PCA9685 channels used by the 12 joints are shown in Table~\ref{tab:servo-
 \end{table}
 
 \section{URDF Structural Model}
-The provided URDF (\texttt{urdf/sahaya\_basic.urdf}) includes:
+The provided URDF (\texttt{urdf/vanguard\_basic.urdf}) includes:
 \begin{itemize}
     \item \texttt{base\_link} body as a \(0.26 \times 0.18 \times 0.10\) m box,
     \item \texttt{laser\_link} fixed at \((0.10, 0, 0.11)\) m from base,
@@ -344,7 +344,7 @@ The low-level driver includes:
 % -------------------- CHAPTER 6 --------------------
 \chapter{Control System and Software}
 \section{Locomotion Core}
-The locomotion engine in \texttt{src/Sahaya.cpp} is organized around:
+The locomotion engine in \texttt{src/Vanguard.cpp} is organized around:
 \begin{itemize}
     \item Cartesian foot targets (\texttt{site\_expect}),
     \item current foot state (\texttt{site\_now}),
@@ -433,7 +433,7 @@ The full C++ control stack compiled successfully in a clean rebuild cycle, and t
         \textbf{Check} & \textbf{Status} \\
         \midrule
         Clean C++ compilation cycle & Passed \\
-        Binary generation (\texttt{sahaya\_pi}) & Passed \\
+        Binary generation (\texttt{vanguard\_pi}) & Passed \\
         Header-source API consistency & Passed \\
         Hardware-coupled field trials (servo/LiDAR/camera) in current environment & Not executed \\
         \bottomrule
@@ -463,7 +463,7 @@ Current repository limitations relevant to SAR deployment include:
 
 % -------------------- CHAPTER 8 --------------------
 \chapter{Conclusion}
-This internship work resulted in a complete and deployable quadruped robotics software stack tailored to SAR-oriented mobility and mapping tasks. The SAHAYA repository demonstrates:
+This internship work resulted in a complete and deployable quadruped robotics software stack tailored to SAR-oriented mobility and mapping tasks. The VANGUARD repository demonstrates:
 \begin{itemize}
     \item a functional 12-DOF IK gait controller with multiple motion primitives,
     \item robust Raspberry Pi to PCA9685 servo actuation integration,
@@ -477,7 +477,7 @@ Overall, the project provides a strong engineering baseline for future SAR capab
 \begin{thebibliography}{99}
 
 \bibitem{repo}
-SAHAYA Robot Repository, ``SAHAYA Robot (Raspberry Pi + PCA9685 + LiDAR),'' source files: \texttt{README.md}, \texttt{src/*}, \texttt{pi/*}, \texttt{scripts/*}, 2026.
+VANGUARD Robot Repository, ``VANGUARD Robot (Raspberry Pi + PCA9685 + LiDAR),'' source files: \texttt{README.md}, \texttt{src/*}, \texttt{pi/*}, \texttt{scripts/*}, 2026.
 
 \bibitem{pca9685}
 NXP Semiconductors, ``PCA9685 16-channel, 12-bit PWM Fm+ I2C-bus LED controller,'' Datasheet.

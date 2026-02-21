@@ -1,17 +1,17 @@
 # Final Commands
 
 ```bash
-cd ~/sahaya
+cd ~/vanguard
 ./scripts/run_all_minimal.sh
 ```
 
 ```bash
-cd ~/sahaya
+cd ~/vanguard
 ./scripts/check_mapping_live.sh
 ```
 
 ```bash
-cd ~/sahaya
+cd ~/vanguard
 ./scripts/stop_slam_stack.sh
 ```
 
@@ -28,11 +28,11 @@ ros2 topic echo /map --once
 ```bash
 source /opt/ros/jazzy/setup.bash
 mkdir -p ~/maps
-ros2 run nav2_map_server map_saver_cli -f ~/maps/sahaya_map
+ros2 run nav2_map_server map_saver_cli -f ~/maps/vanguard_map
 ```
 
 ```bash
-cd ~/sahaya
+cd ~/vanguard
 source .venv/bin/activate
-python3 pi/human_follow_serial.py --stdout-cmd --source 0 --show | ./sahaya_pi
+python3 pi/human_follow_serial.py --stdout-cmd --source 0 --show | ./vanguard_pi
 ```

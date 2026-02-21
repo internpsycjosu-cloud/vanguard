@@ -1,7 +1,7 @@
 CXX := g++
 CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -Iinclude
 SRC := $(wildcard src/*.cpp)
-TARGET := sahaya_pi
+TARGET := vanguard_pi
 
 .PHONY: all clean run
 

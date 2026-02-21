@@ -1,10 +1,10 @@
-#ifndef Sahaya_h
-#define Sahaya_h
+#ifndef VANGUARD_H
+#define VANGUARD_H
 #include "Pca9685.h"
 
-class Sahaya {
+class Vanguard {
  public:
-  Sahaya();
+  Vanguard();
 
   // Compatibility motion functions.
   void bodyRight(float steps, float T = 600);

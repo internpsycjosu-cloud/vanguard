@@ -1,4 +1,4 @@
-#include "Sahaya.h"
+#include "Vanguard.h"
 #include "Compat.h"
 
 #include <algorithm>
@@ -30,7 +30,7 @@
 #define DRIVEMODE 'h'
 
 namespace {
-Sahaya legion;
+Vanguard vanguard;
 
 bool state = true;
 char cmd = STOP;
@@ -87,48 +87,48 @@ void adjustHeightStep(bool up) {
     height_percent -= 5;
   }
   height_percent = constrain(height_percent, 0, 100);
-  legion.adjustHeight(height_percent);
+  vanguard.adjustHeight(height_percent);
 }
 
 bool gaits(char current_cmd) {
   bool taken = true;
   switch (current_cmd) {
     case FORWARD:
-      legion.walk(1, 1, gait_period_ms);
+      vanguard.walk(1, 1, gait_period_ms);
       break;
     case BACKWARD:
-      legion.walk(0, 1, gait_period_ms);
+      vanguard.walk(0, 1, gait_period_ms);
       break;
     case RIGHT:
-      legion.turnR(1, gait_period_ms);
+      vanguard.turnR(1, gait_period_ms);
       break;
     case LEFT:
-      legion.turnL(1, gait_period_ms);
+      vanguard.turnL(1, gait_period_ms);
       break;
     case STOP:
-      legion.home();
+      vanguard.home();
       break;
     case SIT:
-      legion.sit();
+      vanguard.sit();
       break;
     case MOVEFORWARD:
       // Pi build has no wheel pins, so wheel commands map to body gait commands.
-      legion.walk(1, 1, gait_period_ms);
+      vanguard.walk(1, 1, gait_period_ms);
       break;
     case MOVEBACKWARD:
-      legion.walk(0, 1, gait_period_ms);
+      vanguard.walk(0, 1, gait_period_ms);
       break;
     case MOVELEFT:
-      legion.turnL(1, gait_period_ms);
+      vanguard.turnL(1, gait_period_ms);
       break;
     case MOVERIGHT:
-      legion.turnR(1, gait_period_ms);
+      vanguard.turnR(1, gait_period_ms);
       break;
     case HANDWAVE:
-      legion.hello(700);
+      vanguard.hello(700);
       break;
     case HANDSHAKE:
-      legion.hello(1100);
+      vanguard.hello(1100);
       break;
     case HEIGHTUP:
       adjustHeightStep(true);
@@ -139,7 +139,7 @@ bool gaits(char current_cmd) {
       taken = false;
       break;
     case DRIVEMODE:
-      legion.wheelmode();
+      vanguard.wheelmode();
       taken = false;
       break;
     default:
@@ -175,7 +175,7 @@ void handleCommandLine(const std::string& raw_line) {
     } else if (parsePrefixedInt(command, "zd,", value)) {
       const int mapped_percent = static_cast<int>(map(value, -85, -45, 0, 100));
       height_percent = constrain(mapped_percent, 0, 100);
-      legion.adjustHeight(height_percent);
+      vanguard.adjustHeight(height_percent);
     } else if (parsePrefixedInt(command, "ls,", value)) {
       if (value > 0) {
         gait_period_ms = constrain(520.0f * (8.0f / static_cast<float>(value)), 180.0f, 2000.0f);
@@ -222,16 +222,16 @@ void serialEvent() {
 }  // namespace
 
 int main() {
-  legion.init();
+  vanguard.init();
   delay(300);
-  legion.home();
+  vanguard.home();
 
   while (!quit_requested) {
     serialEvent();
     gaits(cmd);
   }
 
-  legion.home();
+  vanguard.home();
   (void)check_service;
   (void)state;
   return 0;
