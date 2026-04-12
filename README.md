@@ -1,3 +1,4 @@
+https://youtu.be/TupK4tXge-0
 # VANGUARD Robot (Raspberry Pi + PCA9685 + LiDAR)
 
 Pi-native quadruped control with:
